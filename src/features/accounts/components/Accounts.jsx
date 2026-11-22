@@ -112,7 +112,7 @@ function Accounts() {
   }
   const { data: accCategories } = useAccCategoriesQuery()
   const { data: users, isFetching: isUsersFetching } = useUsersQuery(
-    { orgId: id, search: userSearch },
+    { search: userSearch },
     { refetchOnMountOrArgChange: true }
   )
   const [createAccount] = useCreateAccountMutation()
@@ -206,7 +206,7 @@ function Accounts() {
       setIsModalSubmitDisabled(true)
       const values = await form2.validateFields()
 
-      const response = await createAccount({ accounts: [values], orgId: id })
+      const response = await createAccount({ accounts: [values], OrgId: id })
 
       if (response?.data?.success === true) {
         form2.resetFields()
@@ -220,7 +220,7 @@ function Accounts() {
       } else {
         showMessage({
           type: 'error',
-          content: response?.error?.data?.message ?? 'Failed to create account',
+          content: response?.error?.data?.msg ?? 'Failed to create account',
         })
       }
     } catch (info) {
@@ -238,7 +238,7 @@ function Accounts() {
 
       const response = await updateAccount({
         account: { ...values },
-        orgId: id,
+        OrgId: id,
       })
 
       if (response?.data?.success === true) {
@@ -251,7 +251,7 @@ function Accounts() {
       } else {
         showMessage({
           type: 'error',
-          content: response?.error?.data?.message ?? 'Failed to update account',
+          content: response?.error?.data?.msg ?? 'Failed to update account',
         })
       }
     } catch (info) {
@@ -288,17 +288,17 @@ function Accounts() {
     }
   }
 
-  const { data: roles } = useRolesQuery({
-    refetchOnMountOrArgChange: true,
-    search: roleSearch,
-  })
+  // const { data: roles } = useRolesQuery({
+  //   refetchOnMountOrArgChange: true,
+  //   search: roleSearch,
+  // })
 
   const { data: accounts } = useAccountsQuery(
     // { count: 5 },
     // This option forces a refetch on component mount
     {
       refetchOnMountOrArgChange: true,
-      orgId: id,
+      OrgId: id,
       search: accountSearch,
       page: currentPage,
       perPage: pageSize,

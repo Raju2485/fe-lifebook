@@ -18,10 +18,7 @@ import {
 } from 'antd'
 
 const { Item: FormItem } = Form
-import {
-  SearchOutlined,
-  EditOutlined,
-} from '@ant-design/icons'
+import { SearchOutlined, EditOutlined } from '@ant-design/icons'
 
 import './Accounts.scss'
 import TextArea from 'antd/es/input/TextArea'
@@ -69,7 +66,7 @@ function Staff() {
     response?.data?.exists === true
 
   const { data: users, isFetching: isUsersFetching } = useUsersQuery(
-    { orgId: id, search: userSearch },
+    { search: userSearch },
     { refetchOnMountOrArgChange: true }
   )
   const [mapStaffMember] = useMapStaffMemberMutation()
@@ -77,7 +74,7 @@ function Staff() {
   const handleEdit = (row) => {
     setOpen(true)
     form.setFieldsValue({
-      id: row?.id,
+      StaffJ_Id: row?.id,
       isActive: row?.isActive,
       RolesIds: row?.RolesMs?.map((role) => role.id) ?? [],
     })
@@ -290,16 +287,19 @@ function Staff() {
         setAccountSearch(value)
       } else if (type === 'user') {
         setUserSearch(value)
+      } else if (type === 'roles') {
+        setRoleSearch(value)
       }
     } catch (error) {
       console.log('Error searching:', error)
     }
   }
-
-  const { data: roles } = useRolesQuery(
-    { search: roleSearch },
-    { refetchOnMountOrArgChange: true }
-  )
+  console.log('orgId = ', id)
+  const { data: roles } = useRolesQuery({
+    search: roleSearch,
+    OrgId: id,
+    refetchOnMountOrArgChange: true,
+  })
 
   const { data: staff } = useStaffQuery(
     // { count: 5 },
@@ -405,17 +405,20 @@ function Staff() {
             >
               <Row gutter={24}>
                 <Col xs={24} xl={12} span={24} md={24} sm={24}>
-                  <Form.Item name="id" hidden>
+                  <Form.Item name="StaffJ_Id" hidden>
                     <Input type="hidden" />
                   </Form.Item>
                   <Col xs={24} xl={12} span={24} md={24} sm={24}>
-                    <FormItem label="Roles:" name="RolesIds">
+                    <FormItem label="Roles:" name="RolesM_Ids">
                       <Select
                         mode="multiple"
                         allowClear
                         placeholder="Select Role(s)"
                         showSearch={{
-                          optionFilterProp: 'label',
+                          onSearch: (value) => {
+                            onSearch(value, 'roles')
+                          },
+                          filterOption: false,
                         }}
                         disabled={isModalSubmitDisabled}
                         options={
@@ -528,14 +531,18 @@ function Staff() {
                   </FormItem>
                 </Col>
                 <Col xs={24} xl={12} span={24} md={24} sm={24}>
-                  <FormItem label="Roles:" name="RolesIds">
+                  <FormItem label="Roles:" name="RolesM_Ids">
                     <Select
                       mode="multiple"
                       allowClear
                       placeholder="Select Role(s)"
-                      showSearch
+                      showSearch={{
+                        onSearch: (value) => {
+                          onSearch(value, 'roles')
+                        },
+                        filterOption: false,
+                      }}
                       optionFilterProp="children"
-                      onSearch={(e) => onSearch(e, 'roles')}
                       onChange={(e) => onChange(e, 'roles')}
                       disabled={isModalSubmitDisabled}
                       options={

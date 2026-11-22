@@ -48,13 +48,13 @@ export function Reports() {
   const [activeKey, setActiveKey] = useState('main1')
   const { showMessage } = useShowMessage()
   const [searchParams] = useSearchParams()
-  const orgId = searchParams.get('orgId')
-  const yearId = searchParams.get('yearId')
-  const monthId = searchParams.get('monthId')
-  const hasReportParams = Boolean(orgId && yearId && monthId)
+  const OrgId = searchParams.get('OrgId')
+  const YearsM_Id = searchParams.get('YearsM_Id')
+  const MonthsM_Id = searchParams.get('MonthsM_Id')
+  const hasReportParams = Boolean(OrgId && YearsM_Id && MonthsM_Id)
 
   const { isLoading, data: finalAccountsData } = useFinalAccountsQuery(
-    { orgId, yearId, monthId },
+    { OrgId, YearsM_Id, MonthsM_Id },
     { refetchOnMountOrArgChange: true, skip: !hasReportParams }
   )
 
@@ -76,10 +76,10 @@ const { data: keysAndLabelsData } = useGetKeysAndLabelsQuery({
 
     try {
       const res = await generateAccounts({
-        orgId,
-        yearId,
-        monthId,
-      }).unwrap();
+        OrgId: OrgId,
+        YearsM_Id: YearsM_Id,
+        MonthsM_Id: MonthsM_Id,
+      }).unwrap()
 
       showMessage({
         type: 'success',

@@ -1,11 +1,6 @@
 import { Spin, Typography } from 'antd'
 import dagre from 'dagre'
-import ReactFlow, {
-  Background,
-  Controls,
-  MarkerType,
-  MiniMap,
-} from 'reactflow'
+import ReactFlow, { Background, Controls, MarkerType, MiniMap } from 'reactflow'
 import 'reactflow/dist/style.css'
 import { useSchemaQuery } from '../services/apiSlice.js'
 import { nodeTypes } from './nodeTypes.js'
@@ -39,11 +34,7 @@ function estimateNodeHeight(node) {
 
 function associationKind(edge) {
   return (
-    edge.label ??
-    edge.data?.type ??
-    edge.data?.association ??
-    edge.type ??
-    ''
+    edge.label ?? edge.data?.type ?? edge.data?.association ?? edge.type ?? ''
   )
 }
 
@@ -165,7 +156,11 @@ function SchemaPreview() {
     return (
       <div
         className="schema-preview"
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
       >
         <Spin size="large" />
       </div>
@@ -175,7 +170,7 @@ function SchemaPreview() {
   if (isError) {
     return (
       <Typography.Text type="danger">
-        {error?.data?.msg ?? error?.data?.message ?? 'Failed to load schema'}
+        {error?.data?.msg ?? error?.data?.msg ?? 'Failed to load schema'}
       </Typography.Text>
     )
   }

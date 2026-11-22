@@ -1,4 +1,5 @@
 import {
+  Select,
   Button,
   Flex,
   Modal,
@@ -10,7 +11,7 @@ import {
   Card as AntCard,
 } from 'antd'
 const { Item: FormItem } = Form
-import { useOrgsQuery, useCreateOrgMutation } from '../services/apiSlice'
+import { useOrgsQuery, useCreateOrgMutation, useTypesQuery } from '../services/apiSlice'
 import { Card } from './Card'
 import { useState } from 'react'
 import { useShowMessage } from '../../../hooks/useShowMessage.js'
@@ -23,7 +24,8 @@ function BusinessAndAccounts() {
 
   const [open, setOpen] = useState(false)
   const [isModalSubmitDisabled, setIsModalSubmitDisabled] = useState(false)
-  const { showMessage } = useShowMessage()
+  const { showMessage } = useShowMessage();
+  const [typeSearch, setTypeSearch] = useState();
 
   const { data } = useOrgsQuery(
     // { count: 5 },
@@ -59,7 +61,7 @@ function BusinessAndAccounts() {
         showMessage({
           type: 'error',
           content:
-            response?.error?.data?.message ?? 'Failed to create organization',
+            response?.error?.data?.msg ?? 'Failed to create organization',
         })
       }
     } catch (info) {
@@ -68,6 +70,23 @@ function BusinessAndAccounts() {
       setIsModalSubmitDisabled(false)
     }
   }
+
+  
+  const onSearch = async (value, type) => {
+    console.log('search:', value, type)
+    try {
+      if (type === 'type') {
+        setTypeSearch(value)
+      }
+    } catch (error) {
+      console.log('Error searching:', error)
+    }
+  }
+
+  const { data: types, isFetching: isTypesFetching } = useTypesQuery(
+    { search: typeSearch },
+    { refetchOnMountOrArgChange: true }
+  )
 
   // #endregion Create Organization Modal functionality - Ends
   return (
@@ -114,6 +133,24 @@ function BusinessAndAccounts() {
                     ]}
                   >
                     <Input placeholder="Enter Organization Name" />
+                  </FormItem>
+                  <FormItem label="Type:" name="TypesM_Id">
+                    <Select
+                      // mode="single"
+                      allowClear
+                      placeholder="Select Type"
+                      showSearch={{
+                        onSearch: (value) => {
+                          onSearch(value, 'type')
+                        },
+                        filterOption: false,
+                      }}
+                      disabled={isModalSubmitDisabled}
+                      options={(types?.data ?? []).map((item) => ({
+                        value: item.id,
+                        label: item.name,
+                      }))}
+                    />
                   </FormItem>
                 </Col>
               </Row>

@@ -19,7 +19,7 @@ import { CloseOutlined } from '@ant-design/icons'
 import { useShowMessage } from '../../../hooks/useShowMessage.js'
 import {
   useAccCategoriesQuery,
-  useRolesQuery,
+  // useRolesQuery,
   useCreateAccountMutation,
   useLazyIsUserExistsQuery,
   useLazyIsAccountExistsQuery,
@@ -36,10 +36,10 @@ function AccountFormCard({
   canRemove,
   form,
   accCategories,
-  roles,
+  // roles,
   orgId,
   isModalSubmitDisabled,
-  checkUserExists,
+  // checkUserExists,
   checkAccountExists,
   isPrefilled,
 }) {
@@ -52,50 +52,16 @@ function AccountFormCard({
   // const isPerson = Form.useWatch(['users', prefix, 'isPerson'], form)
   // const isMember = Form.useWatch(['users', prefix, 'isMember'], form)
   const accCategId = Form.useWatch(['users', prefix, 'AccCategsM_Id'], form)
-  const accCategName = accCategories?.data?.find((obj) => obj.id == accCategId)?.name?.toLowerCase() ?? ''
+  const accCategName =
+    accCategories?.data
+      ?.find((obj) => obj.id == accCategId)
+      ?.name?.toLowerCase() ?? ''
   // const [isEmailTaken, setIsEmailTaken] = useState(false)
   const [isNameTaken, setIsNameTaken] = useState(false)
 
   const setNestedValue = (name, value) => {
     form.setFieldValue(['users', prefix, name], value)
   }
-
-  // const handleEmailBlur = async () => {
-  //   const email = String(
-  //     form.getFieldValue(['users', prefix, 'email']) ?? ''
-  //   ).trim()
-  //   if (!email) {
-  //     setIsEmailTaken(false)
-  //     return
-  //   }
-
-    // try {
-    //   const response = await checkUserExists({ email, orgId }).unwrap()
-    //   if (doesUserExist(response)) {
-    //     setIsEmailTaken(true)
-    //     form.setFields([
-    //       {
-    //         name: ['users', prefix, 'email'],
-    //         errors: [`${email} already exists`],
-    //       },
-    //     ])
-    //   } else {
-    //     setIsEmailTaken(false)
-    //   }
-    // } catch (error) {
-    //   if (doesUserExist(error?.data) || error?.status === 409) {
-    //     setIsEmailTaken(true)
-    //     form.setFields([
-    //       {
-    //         name: ['users', prefix, 'email'],
-    //         errors: [`${email} already exists`],
-    //       },
-    //     ])
-    //     return
-    //   }
-    //   setIsEmailTaken(false)
-    // }
-  // }
 
   const handleNameBlur = async () => {
     const name = String(
@@ -149,39 +115,6 @@ function AccountFormCard({
       }
     >
       <Row gutter={24}>
-        {/* <Col xs={24} xl={12} span={24} md={24} sm={24}>
-          <FormItem
-            label="Is the User existing / new:"
-            name={[prefix, 'isUserExisting']}
-            rules={[
-              {
-                required: true,
-                message: 'Select Existing / New',
-              },
-            ]}
-          >
-            <Radio.Group
-              disabled={isPrefilled}
-              // onChange={(e) => {
-              //   if (e.target.value == true) {
-              // const accCategAssetOrLiability = accCategories?.data?.find(
-              //   (obj) => obj.name.toLowerCase() == 'asset' || obj.name.toLowerCase() == 'liability'
-              // )
-              // const hasEmail = Boolean(
-              //   String(
-              //     form.getFieldValue(['users', prefix, 'email']) ?? ''
-              //   ).trim()
-              // )
-              // setNestedValue('AccCategId', accCategAssetOrLiability?.id)
-
-              //   }
-              // }}
-            >
-              <Radio value={true}>Existing</Radio>
-              <Radio value={false}>New</Radio>
-            </Radio.Group>
-          </FormItem>
-        </Col> */}
         <Col xs={24} xl={12} span={24} md={24} sm={24}>
           <FormItem
             label="Account Category:"
@@ -196,27 +129,7 @@ function AccountFormCard({
             <Select
               placeholder="Select Account Category  "
               showSearch
-              // onChange={(value) => {
-              // const selected = accCategories?.data?.find(
-              //   (obj) => obj.id === value
-              // )
-              // const selectedName = selected?.name
-              // if (selectedName === 'real') {
-              //   if (
-              //     form.getFieldValue(['users', prefix, 'natureOfAccount']) ===
-              //     'bank'
-              //   ) {
-              //     setNestedValue('natureOfAccount', undefined)
-              //   }
-              // } else if (
-              //   selectedName === 'personal' &&
-              //   form.getFieldValue(['users', prefix, 'isPerson']) === false
-              // ) {
-              //   setNestedValue('natureOfAccount', 'bank')
-              // } else {
-              //   setNestedValue('natureOfAccount', undefined)
-              // }
-              // }}
+              
               options={
                 accCategories?.data?.map((item) => ({
                   value: item.id,
@@ -230,96 +143,7 @@ function AccountFormCard({
             />
           </FormItem>
         </Col>
-        {/* {accType == 'personal' && (
-          <Col xs={24} xl={12} span={24} md={24} sm={24}>
-            <FormItem
-              label="Is Person?"
-              name={[prefix, 'isPerson']}
-              rules={[
-                {
-                  required: true,
-                  message: 'Select Yes / No',
-                },
-              ]}
-            >
-              <Radio.Group
-                disabled={isUserExisting}
-                onChange={(e) => {
-                  if (e.target.value === false) {
-                    setNestedValue('natureOfAccount', 'bank')
-                  } else {
-                    setNestedValue('natureOfAccount', undefined)
-                  }
-                }}
-              >
-                <Radio value={true}>Yes</Radio>
-                <Radio value={false}>No</Radio>
-              </Radio.Group>
-            </FormItem>
-          </Col>
-        )} */}
-        {/* {((isPerson == true && isUserExisting == false) || isPrefilled) && (
-          <Col xs={24} xl={12} span={24} md={24} sm={24}>
-            <FormItem
-              label="Email:"
-              name={[prefix, 'email']}
-              rules={[
-                ...(!isPrefilled
-                  ? [
-                      {
-                        required: true,
-                        message: 'Enter Email',
-                      },
-                    ]
-                  : []),
-                {
-                  validator: async () => {
-                    if (isEmailTaken) {
-                      const email = String(
-                        form.getFieldValue(['users', prefix, 'email']) ?? ''
-                      ).trim()
-                      return Promise.reject(
-                        new Error(`${email} already exists`)
-                      )
-                    }
-                    return Promise.resolve()
-                  },
-                },
-              ]}
-            >
-              <Input
-                placeholder="Enter Email"
-                disabled={isPrefilled}
-                onBlur={isPrefilled ? undefined : handleEmailBlur}
-                onChange={() => {
-                  if (isEmailTaken) {
-                    setIsEmailTaken(false)
-                  }
-                }}
-              />
-            </FormItem>
-          </Col>
-        )} */}
-        {/* {isUserExisting == false && !isPrefilled && ( */}
-        <>
-          {/* <Col xs={24} xl={12} span={24} md={24} sm={24}>
-              <FormItem
-                label="Name:"
-                name={[prefix, 'name']}
-                rules={[
-                  {
-                    required: true,
-                    message: 'Enter Name',
-                  },
-                ]}
-              >
-                <Input placeholder="Enter Name" />
-              </FormItem>
-            </Col> */}
-        </>
-        {/* )} */}
-
-        <Col xs={24} xl={12} span={24} md={24} sm={24}>
+                <Col xs={24} xl={12} span={24} md={24} sm={24}>
           <FormItem
             label="Account Name:"
             name={[prefix, 'name']}
@@ -366,71 +190,7 @@ function AccountFormCard({
             </FormItem>
           </Col>
         )}
-        {/* {accType == 'personal' && isPerson == false && (
-          <Col xs={24} xl={12} span={24} md={24} sm={24}>
-            <FormItem
-              label="Nature of Account:"
-              name={[prefix, 'natureOfAccount']}
-              rules={[
-                {
-                  required: true,
-                  message: 'Select Bank / Cash',
-                },
-              ]}
-            >
-              <Radio.Group disabled={true}>
-                <Radio value={'bank'}>Bank</Radio>
-                <Radio value={'cash'}>Cash</Radio>
-              </Radio.Group>
-            </FormItem>
-          </Col>
-        )} */}
-        {/* {isPerson == true && (
-          <Col xs={24} xl={12} span={24} md={24} sm={24}>
-            <FormItem
-              label="Is member?"
-              name={[prefix, 'isMember']}
-              rules={[
-                {
-                  required: true,
-                  message: 'Select Yes / No',
-                },
-              ]}
-            >
-              <Radio.Group
-                onChange={(e) => {
-                  if (e.target.value === false) {
-                    setNestedValue('RolesIds', undefined)
-                  }
-                }}
-              >
-                <Radio value={true}>Yes</Radio>
-                <Radio value={false}>No</Radio>
-              </Radio.Group>
-            </FormItem>
-          </Col>
-        )}
-        {isMember && (
-          <Col xs={24} xl={12} span={24} md={24} sm={24}>
-            <FormItem label="Roles:" name={[prefix, 'RolesIds']}>
-              <Select
-                mode="multiple"
-                allowClear
-                placeholder="Select Role(s)"
-                showSearch
-                optionFilterProp="label"
-                disabled={isModalSubmitDisabled}
-                options={
-                  roles?.data?.map((item) => ({
-                    value: item.id,
-                    label: item.name,
-                  })) ?? []
-                }
-              />
-            </FormItem>
-          </Col>
-        )} */}
-      </Row>
+              </Row>
     </Card>
   )
 }
@@ -445,7 +205,7 @@ function MultiUserForm({
   const { id } = useParams()
   const { showMessage } = useShowMessage()
   const { data: accCategories } = useAccCategoriesQuery()
-  const { data: roles } = useRolesQuery()
+  // const { data: roles } = useRolesQuery()
   const [createAccount] = useCreateAccountMutation()
   const [checkUserExists] = useLazyIsUserExistsQuery()
   const [checkAccountExists] = useLazyIsAccountExistsQuery()
@@ -485,16 +245,18 @@ function MultiUserForm({
     try {
       setIsModalSubmitDisabled(true)
       const accountsToCreate = values.users ?? []
-        const response = await createAccount({
-          accounts: accountsToCreate,
-          orgId: id,
-        })
+      const response = await createAccount({
+        accounts: accountsToCreate,
+        OrgId: id,
+      })
       if (response?.data?.success === true) {
         form.resetFields()
         setMultiUserFormOpen(false)
         showMessage({
           type: 'success',
-          content: response?.data?.msg ?? 'Account(s) created successfully, retry bulk upload',
+          content:
+            response?.data?.msg ??
+            'Account(s) created successfully, retry bulk upload',
         })
       } else {
         showMessage({
@@ -503,7 +265,6 @@ function MultiUserForm({
         })
       }
 
-      
       // let createdCount = 0
       // const failedNames = []
 
@@ -513,7 +274,7 @@ function MultiUserForm({
       //     createdCount += 1
       //   } else {
       //     failedNames.push(
-      //       account.name ?? response?.error?.data?.message ?? 'Unknown account'
+      //       account.name ?? response?.error?.data?.msg ?? 'Unknown account'
       //     )
       //   }
       // }
@@ -578,7 +339,7 @@ function MultiUserForm({
                     }
                     form={form}
                     accCategories={accCategories}
-                    roles={roles}
+                    // roles={roles}
                     orgId={id}
                     isModalSubmitDisabled={isModalSubmitDisabled}
                     checkUserExists={checkUserExists}

@@ -18,7 +18,14 @@ const businessAndAccountsApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Organizations'],
     }),
+    types: build.query({
+      query: (name) => ({
+        url: '/api/v1/get-types',
+        method: 'GET',
+        params: name,
+      }),
+    }),
   }),
 })
 
-export const { useOrgsQuery, useCreateOrgMutation } = businessAndAccountsApi
+export const { useOrgsQuery, useCreateOrgMutation, useTypesQuery } = businessAndAccountsApi

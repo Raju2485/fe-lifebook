@@ -112,7 +112,7 @@ function BusinessAndAccountsById() {
   const { data: accounts } = useAccountsQuery(
     // { count: 5 },
     // This option forces a refetch on component mount
-    { refetchOnMountOrArgChange: true, orgId: id, search: accountSearch }
+    { refetchOnMountOrArgChange: true, OrgId: id, search: accountSearch }
   )
   const { data: orgs } = useOrgsQuery({
     refetchOnMountOrArgChange: true,
@@ -135,7 +135,7 @@ function BusinessAndAccountsById() {
   const [bulkUpload, { isLoading: isBulkUploading }] = useBulkUploadMutation()
   const { data: journals } = useJournalsQuery(
     {
-      orgId: id,
+      OrgId: id,
       page: currentPage,
       perPage: pageSize,
       startDate: rangeStart?.format('YYYY-MM-DD'),
@@ -148,7 +148,7 @@ function BusinessAndAccountsById() {
   const [downloadBulkUploadTemplate] = useLazyBulkUploadTemplateQuery()
 
   const { data: yearsAndMonths } = useGetYearsAndMonthsQuery({
-    orgId: id,
+    OrgId: id,
     type: 'financial-reports',
   })
   useEffect(() => {
@@ -254,7 +254,7 @@ function BusinessAndAccountsById() {
   const handleTemplateDownload = async () => {
     try {
       const bulkUploadTemplate = await downloadBulkUploadTemplate({
-        orgId: id,
+        OrgId: id,
       }).unwrap()
       if (!bulkUploadTemplate) {
         throw new Error('Template not available')
@@ -279,7 +279,7 @@ function BusinessAndAccountsById() {
     } catch (error) {
       showMessage({
         type: 'error',
-        content: error?.data?.message ?? 'Failed to download template',
+        content: error?.data?.msg ?? 'Failed to download template',
       })
     }
   }
@@ -306,8 +306,7 @@ function BusinessAndAccountsById() {
       } else {
         showMessage({
           type: 'error',
-          content:
-            response?.error?.data?.message ?? 'Failed to post journal entry',
+          content: response?.error?.data?.msg ?? 'Failed to post journal entry',
         })
       }
     } catch (info) {
@@ -364,7 +363,7 @@ function BusinessAndAccountsById() {
     if (!file) return
 
     try {
-      const response = await bulkUpload({ file, orgId: id }).unwrap()
+      const response = await bulkUpload({ file, OrgId: id }).unwrap()
       if (isAccountsNotFoundResponse(response)) {
         const names = response?.data ?? []
         setMissingAccountNames(names)
@@ -670,7 +669,7 @@ function BusinessAndAccountsById() {
                         onClick={() => {
                           setSelectedMonth(month.monthName)
                           navigate(
-                            `/reports?orgId=${id}&yearId=${reportYear.id}&monthId=${month.id}`
+                            `/reports?OrgId=${id}&YearsM_Id=${reportYear.id}&MonthsM_Id=${month.id}`
                           )
                         }}
                       >

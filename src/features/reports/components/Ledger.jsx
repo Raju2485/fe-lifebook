@@ -1,50 +1,60 @@
-import { Typography, Table } from 'antd'
+import { Typography, Table, Flex, Divider } from 'antd'
 
 export function Ledger({ ledger }) {
   const columns = [
     {
       title: 'Date',
-      dataIndex: 'date',
-      key: 'date',
+      dataIndex: 'debitDate',
+      key: 'debitDate',
     },
     {
       title: 'Particulars',
-      dataIndex: 'accountName',
-      key: 'accountName',
-      render: (_, record) => {
-        return (
-          <div
-            style={{ textAlign: 'left' }}
-          >{`${record.creditAmount > 0 ? 'By' : 'To'} ${record.accountName}`}</div>
-        )
-      },
+      dataIndex: 'debitParticulars',
+      key: 'debitParticulars',
     },
     {
-      title: 'Debit',
+      title: 'Amount Dr.',
       dataIndex: 'debitAmount',
       key: 'debitAmount',
     },
     {
-      title: 'Credit',
+      title: 'Date',
+      dataIndex: 'creditDate',
+      key: 'creditDate',
+    },
+    {
+      title: 'Particulars',
+      dataIndex: 'creditParticulars',
+      key: 'creditParticulars',
+      // render: (_, record) => {
+      //   return (
+      //     <div
+      //       style={{ textAlign: 'left' }}
+      //     >{`'To' ${record.creditParticulars}`}</div>
+      //   )
+      // },
+    },
+    {
+      title: 'Amount Cr.',
       dataIndex: 'creditAmount',
       key: 'creditAmount',
     },
-    // {
-    //   title: 'Balance',
-    //   dataIndex: 'balance',
-    //   key: 'balance',
-    // },
   ]
   return (
-    <div
-      className="reports-ledger"
-    >
+    <div className="reports-ledger">
       <h3>{ledger?.heading}</h3>
+      <Flex gap="small" align="stretch" justify="stretch" horizontal>
+        <div>Dr.</div>
+        <Divider vertical />
+        <div>Cr.</div>
+      </Flex>
       <Table
         bordered
         rowKey={(row, index) => row.id ?? `${row.date}-${index}`}
         columns={columns}
-        dataSource={Array.isArray(ledger?.entries) ? ledger.entries : []}
+        dataSource={
+          Array.isArray(ledger?.flattenEntries) ? ledger.flattenEntries : []
+        }
       />
     </div>
   )

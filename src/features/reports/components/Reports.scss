@@ -36,3 +36,17 @@
   text-align: center;
   width: 100%;
 }
+
+.reports-ledger__side {
+  display: block;
+  width: 100%;
+  font-weight: 600;
+}
+
+.reports-ledger__side--dr {
+  text-align: left;
+}
+
+.reports-ledger__side--cr {
+  text-align: right;
+}

@@ -1,9 +1,14 @@
 import { Table } from 'antd'
 
 export function Ledger({ ledger }) {
+  console.log('ledger = ', ledger)
   const columns = [
     {
-      title: <span className="reports-ledger__side reports-ledger__side--dr">Dr.</span>,
+      title: (
+        <span className="reports-ledger__side reports-ledger__side--dr">
+          Dr.
+        </span>
+      ),
       children: [
         {
           title: 'Date',
@@ -20,10 +25,20 @@ export function Ledger({ ledger }) {
           dataIndex: 'debitAmount',
           key: 'debitAmount',
         },
+        {
+          title: 'Is Adjustment?',
+          dataIndex: 'debitIsAdjustment',
+          key: 'debitIsAdjustment',
+          render: (text) => (text ? 'Yes' : ''),
+        },
       ],
     },
     {
-      title: <span className="reports-ledger__side reports-ledger__side--cr">Cr.</span>,
+      title: (
+        <span className="reports-ledger__side reports-ledger__side--cr">
+          Cr.
+        </span>
+      ),
       children: [
         {
           title: 'Date',
@@ -40,18 +55,26 @@ export function Ledger({ ledger }) {
           dataIndex: 'creditAmount',
           key: 'creditAmount',
         },
+        {
+          title: 'Is Adjustment?',
+          dataIndex: 'creditIsAdjustment',
+          key: 'creditIsAdjustment',
+          render: (text) => (text ? 'Yes' : ''),
+        },
       ],
     },
   ]
   return (
     <div className="reports-ledger">
-      <h3>{ledger?.heading}</h3>
+      <h3>{ledger?.jsonData?.heading}</h3>
       <Table
         bordered
         rowKey={(row, index) => row.id ?? `${row.date}-${index}`}
         columns={columns}
         dataSource={
-          Array.isArray(ledger?.flattenEntries) ? ledger.flattenEntries : []
+          Array.isArray(ledger?.jsonData?.entries)
+            ? ledger?.jsonData?.entries
+            : []
         }
       />
     </div>

@@ -19,10 +19,10 @@ const getAccounts = api.injectEndpoints({
       invalidatesTags: ['Journals', 'YearsAndMonths'],
     }),
     bulkUpload: build.mutation({
-      query: ({ file, orgId }) => {
+      query: ({ file, OrgId }) => {
         const formData = new FormData()
         formData.append('file', file)
-        if (orgId) formData.append('orgId', orgId)
+        if (OrgId) formData.append('OrgId', OrgId)
         // return {
         return {
           url: '/api/v1/import-journals-from-excel',

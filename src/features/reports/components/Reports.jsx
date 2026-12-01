@@ -37,6 +37,7 @@ import { BalanceSheet } from './BalanceSheet'
 import { PDF } from './Pdf'
 import {
   useFinalAccountsQuery,
+  useLazyFinalAccountsQuery,
   useLazyGenerateAccountsQuery,
   useGetKeysAndLabelsQuery,
 } from '../services/apiSlice'
@@ -63,6 +64,11 @@ export function Reports() {
     generateAccounts,
     { isFetching: generateAccountsLoading },
   ] = useLazyGenerateAccountsQuery()
+  const [
+    fetchLedgerReport,
+    { isFetching: isLedgerLoading },
+  ] = useLazyFinalAccountsQuery()
+  const [ledgerDetails, setLedgerDetails] = useState({})
 
 const { data: keysAndLabelsData } = useGetKeysAndLabelsQuery({
   apiEndpoint: '/api/v1/get-accounting-reports',
@@ -96,9 +102,40 @@ const { data: keysAndLabelsData } = useGetKeysAndLabelsQuery({
     }
   }
 
-  const handleClick = ({ key }) => {
-    console.log('activeKey = ', key)
-    setActiveKey(key) // switch to the nested tab
+  const handleClick = async ({ key }) => {
+    setActiveKey(key)
+    const ledger = finalAccountsData?.data?.jsonData?.ledgers?.find(
+      (item) => item.name === key
+    )
+    if (!ledger?.AccountId) return
+
+    try {
+      const res = await fetchLedgerReport({
+        OrgId: ledger.OrgId ?? OrgId,
+        YearsM_Id: ledger.YearsM_Id ?? YearsM_Id,
+        MonthsM_Id: ledger.MonthsM_Id ?? MonthsM_Id,
+        AccountId: ledger.AccountId,
+      }).unwrap()
+
+      const detailedLedger =
+        res?.data?.jsonData?.ledgers?.[0] ??
+        res?.data?.jsonData?.ledger ??
+        res?.data ??
+        ledger
+
+      setLedgerDetails((current) => ({
+        ...current,
+        [key]: detailedLedger,
+      }))
+    } catch (err) {
+      showMessage({
+        type: 'error',
+        content:
+          err?.data?.msg ??
+          err?.data?.message ??
+          'Failed to load ledger',
+      })
+    }
   }
 
   const allContents = {}
@@ -122,8 +159,15 @@ const { data: keysAndLabelsData } = useGetKeysAndLabelsQuery({
     ledgers.children.push({
       key: item.name,
       label: item.name,
+      OrgId: item.OrgId,
+      YearsM_Id: item.YearsM_Id,
+      MonthsM_Id: item.MonthsM_Id,
+      AccountId: item.AccountId
     })
-    allContents[item.name] = <Ledger ledger={ item } />
+    
+    allContents[item.name] = (
+      <Ledger ledger={ledgerDetails[item.name] ?? item} />
+    )
   })
   visibleItems.push(ledgers);
 
@@ -169,7 +213,8 @@ const { data: keysAndLabelsData } = useGetKeysAndLabelsQuery({
   )
 
   const [size] = useState('medium')
-  const showLoadingMask = isLoading || generateAccountsLoading
+  const showLoadingMask =
+    isLoading || generateAccountsLoading || isLedgerLoading
 
   return (
     <>

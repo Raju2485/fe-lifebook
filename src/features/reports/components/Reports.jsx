@@ -30,8 +30,7 @@ import {
 import './Reports.scss'
 import { JournalEntries } from './Journals'
 import { Ledger } from './Ledger.jsx'
-import { TrialBalanceAdj } from './TrialBalanceAdj.jsx'
-import { TrialBalanceUnAdj } from './TrialBalanceUnAdj.jsx'
+import { TrialBalance } from './TrialBalance.jsx'
 import { ProfitAndLoss } from './ProfitAndLoss'
 import { BalanceSheet } from './BalanceSheet'
 import { PDF } from './Pdf'
@@ -172,16 +171,10 @@ const { data: keysAndLabelsData } = useGetKeysAndLabelsQuery({
   visibleItems.push(ledgers);
 
   visibleItems.push({
-    key: 'trialBalanceUnadjusted',
-    label: keysAndLabelsData?.data?.trialBalanceUnadjusted,
+    key: 'trialBalance',
+    label: keysAndLabelsData?.data?.trialBalance,
   })
-  allContents['trialBalanceUnadjusted'] = <TrialBalanceUnAdj trialBalance={finalAccountsData?.data?.jsonData?.trialBalanceUnadjusted} />
-
-  visibleItems.push({
-    key: 'trialBalanceAdjusted',
-    label: keysAndLabelsData?.data?.trialBalanceAdjusted,
-  })
-  allContents['trialBalanceAdjusted'] = <TrialBalanceAdj trialBalance={finalAccountsData?.data?.jsonData?.trialBalanceAdjusted} />
+  allContents['trialBalance'] = <TrialBalance trialBalance={finalAccountsData?.data?.jsonData?.trialBalance} />
 
   visibleItems.push({
     key: 'tradingAccount',

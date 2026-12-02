@@ -33,6 +33,8 @@ import { Ledger } from './Ledger.jsx'
 import { TrialBalance } from './TrialBalance.jsx'
 import { ProfitAndLoss } from './ProfitAndLoss'
 import { BalanceSheet } from './BalanceSheet'
+import { TradingAccount } from './TradingAccount.jsx'
+import { CashFlow } from './CashFlow.jsx'
 import { PDF } from './Pdf'
 import {
   useFinalAccountsQuery,
@@ -181,8 +183,8 @@ const { data: keysAndLabelsData } = useGetKeysAndLabelsQuery({
     label: keysAndLabelsData?.data?.tradingAccount,
   })
   allContents['tradingAccount'] = (
-    <ProfitAndLoss
-      profitAndLoss={finalAccountsData?.data?.jsonData?.tradingAccount}
+    <TradingAccount
+      tradingAccount={finalAccountsData?.data?.jsonData?.tradingAccount}
     />
   )
   visibleItems.push({
@@ -200,8 +202,18 @@ const { data: keysAndLabelsData } = useGetKeysAndLabelsQuery({
     label: keysAndLabelsData?.data?.balanceSheet,
   })
   allContents['balanceSheet'] = (
-    <ProfitAndLoss
-      profitAndLoss={finalAccountsData?.data?.jsonData?.balanceSheet}
+    <BalanceSheet
+      balanceSheet={finalAccountsData?.data?.jsonData?.balanceSheet}
+    />
+  )
+
+  visibleItems.push({
+    key: 'cashFlowStatement',
+    label: keysAndLabelsData?.data?.cashFlowStatement,
+  })
+  allContents['cashFlowStatement'] = (
+    <CashFlow
+      cashFlow={finalAccountsData?.data?.jsonData?.cashFlowStatement}
     />
   )
 

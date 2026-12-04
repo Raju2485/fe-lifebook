@@ -47,7 +47,9 @@ import { useState } from 'react'
 import { useShowMessage } from '../../../hooks/useShowMessage.js'
 
 export function Reports() {
-  const [activeKey, setActiveKey] = useState('main1')
+  const [activeKey, setActiveKey] = useState('journals')
+    const [size] = useState('medium')
+const [reportType, setReportType] = useState('text')
   const { showMessage } = useShowMessage()
   const [searchParams] = useSearchParams()
   const OrgId = searchParams.get('OrgId')
@@ -217,9 +219,13 @@ const { data: keysAndLabelsData } = useGetKeysAndLabelsQuery({
     />
   )
 
-  const [size] = useState('medium')
   const showLoadingMask =
     isLoading || generateAccountsLoading || isLedgerLoading
+  
+  const handleReportTypeChange = (value) => {
+    console.log('handleReportTypeChange value = ', value)
+    setReportType(value)
+  }
 
   return (
     <>
@@ -236,6 +242,7 @@ const { data: keysAndLabelsData } = useGetKeysAndLabelsQuery({
             { value: 'text', label: 'Text', icon: <FileTextOutlined /> },
             { value: 'pdf', label: 'PDF', icon: <FilePdfOutlined /> },
           ]}
+          onChange={handleReportTypeChange}
         />{' '}
         <Divider vertical />
         <Button
@@ -248,16 +255,22 @@ const { data: keysAndLabelsData } = useGetKeysAndLabelsQuery({
         />
       </Flex>
       <br />
-      <Flex gap="small" align="flex-start" horizontal>
-        <Menu
-          mode="vertical"
-          items={visibleItems}
-          onClick={handleClick}
-          className="reports-side-menu"
-          popupClassName="reports-submenu-popup"
-        />
-        <div style={{ marginTop: 16, textAlign: 'center', width: '100%' }}>{allContents[activeKey]}</div>{' '}
-      </Flex>
+      {reportType == 'text' &&
+        (<Flex gap="small" align="flex-start" horizontal>
+          <Menu
+            mode="vertical"
+            items={visibleItems}
+            onClick={handleClick}
+            className="reports-side-menu"
+            popupClassName="reports-submenu-popup"
+          />
+          <div style={{ marginTop: 16, textAlign: 'center', width: '100%' }}>{allContents[activeKey]}</div>{' '}
+        </Flex>)
+      }
+      {reportType == 'pdf' && 
+        (<PDF document={finalAccountsData?.data?.Document} />)
+      
+      }
     </>
   )
 }

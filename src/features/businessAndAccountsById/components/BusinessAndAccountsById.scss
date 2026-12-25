@@ -7,6 +7,33 @@
   gap: 16px;
 }
 
+.accounts-by-id__layout {
+  background: transparent;
+  min-height: 0;
+}
+
+.accounts-by-id__sider {
+  background: #fff;
+  border: 1px solid $accent;
+  border-radius: 10px;
+}
+
+.accounts-by-id__sider .ant-layout-sider-children {
+  padding: 8px 0;
+}
+
+.accounts-by-id__content {
+  min-width: 0;
+  padding-left: 16px;
+}
+
+.accounts-by-id__content .accounts-by-id__reports,
+.accounts-by-id__content .accounts-by-id__journal {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
 .accounts-by-id__top {
   display: flex;
   gap: 16px;

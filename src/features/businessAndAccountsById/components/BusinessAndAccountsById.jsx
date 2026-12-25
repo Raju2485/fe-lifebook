@@ -2,29 +2,19 @@ import { useMemo, useRef, useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router'
 import {
   Button,
-  DatePicker,
-  Flex,
-  Input,
-  InputNumber,
-  Pagination,
   Select,
-  Table,
   Typography,
-  Modal,
   Form,
-  Card as AntCard,
-  Row,
-  Col,
-  Space,
-  Radio,
   Upload,
+  Layout,
+  Menu,
 } from 'antd'
 
 const { Item: FormItem } = Form
+const { Sider, Content } = Layout
 import {
   DownloadOutlined,
   UploadOutlined,
-  SearchOutlined,
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import './BusinessAndAccountsById.scss'
@@ -33,10 +23,11 @@ import { MultiUserForm } from './MultiUserForm.jsx'
 import { Accounts } from '../../accounts/components/Accounts.jsx'
 import { Staff } from '../../staff/components/Staff.jsx'
 
+import { JournalEntries } from '../../journals/components/Journals.jsx'
 import { useShowMessage } from '../../../hooks/useShowMessage.js'
 import {
   useAccountsQuery,
-  useJournalsQuery,
+  // useJournalsQuery,
   usePostJournalEntryMutation,
   useLazyBulkUploadTemplateQuery,
   useBulkUploadMutation,
@@ -46,64 +37,38 @@ import { useOrgsQuery } from '../../businessAndAccounts/services/apiSlice.js'
 
 const DATE_FORMAT = 'D-MMM-YYYY'
 
-const PAGE_SIZE_OPTIONS = [
-  { value: 10, label: '10' },
-  { value: 20, label: '20' },
-  { value: 50, label: '50' },
-]
-
-function extractJournalPagination(journals) {
-  return journals?.pagination ?? journals?.data?.pagination ?? null
-}
-
-function extractJournalRecords(journals) {
-  const payload =
-    journals?.data && !Array.isArray(journals.data) ? journals.data : journals
-  const candidates = [
-    payload?.rows,
-    payload?.records,
-    payload?.entries,
-    payload?.journals,
-    payload?.data,
-    Array.isArray(journals?.data) ? journals.data : null,
-  ]
-  return candidates.find(Array.isArray) ?? []
-}
 
 function isAccountsNotFoundResponse(payload) {
   const msg = payload?.msg ?? payload?.message ?? payload?.data?.msg
   return msg === 'Account(s) not found'
 }
 
-const TABLE_COLUMNS = [
-  { title: 'Date', dataIndex: 'date', key: 'date' },
-  { title: 'Debtor', dataIndex: 'debtor', key: 'debtor' },
-  { title: 'Creditor', dataIndex: 'creditor', key: 'creditor' },
-  { title: 'Particulars', dataIndex: 'particulars', key: 'particulars' },
-  { title: 'Amount', dataIndex: 'amount', key: 'amount', align: 'right' },
-  {
-    title: 'Is Adjustment?',
-    dataIndex: 'isAdjustment',
-    key: 'isAdjustment',
-    render: (text) => (text ? 'Yes' : ''),
-  },
-]
+// const TABLE_COLUMNS = [
+//   { title: 'Date', dataIndex: 'date', key: 'date' },
+//   { title: 'Debtor', dataIndex: 'debtor', key: 'debtor' },
+//   { title: 'Creditor', dataIndex: 'creditor', key: 'creditor' },
+//   { title: 'Particulars', dataIndex: 'particulars', key: 'particulars' },
+//   { title: 'Amount', dataIndex: 'amount', key: 'amount', align: 'right' },
+//   {
+//     title: 'Is Adjustment?',
+//     dataIndex: 'isAdjustment',
+//     key: 'isAdjustment',
+//     render: (text) => (text ? 'Yes' : ''),
+//   },
+// ]
 
 function BusinessAndAccountsById() {
   const [reportYear, setReportYear] = useState({})
   const [months, setMonths] = useState([])
   const [selectedMonth, setSelectedMonth] = useState(null)
-  const [rangeStart, setRangeStart] = useState(dayjs().startOf('year'))
-  const [rangeEnd, setRangeEnd] = useState(dayjs())
-  const [searchText, setSearchText] = useState('')
-  const [currentPage, setCurrentPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+
 
   const [isModalSubmitDisabled, setIsModalSubmitDisabled] = useState(false)
 
   const [multiUserFormOpen, setMultiUserFormOpen] = useState(false)
   const [missingAccountNames, setMissingAccountNames] = useState([])
   const [bulkFileList, setBulkFileList] = useState([])
+  const [activeSection, setActiveSection] = useState()
   const { showMessage } = useShowMessage()
   const [form] = Form.useForm()
   const { id, orgName } = useParams()
@@ -131,19 +96,33 @@ function BusinessAndAccountsById() {
     currentOrgRoles.push('admin')
   }
 
+  const canManageStaffAndAccounts = ['admin', 'book keeper'].some((role) =>
+    currentOrgRoles.includes(role)
+  )
+  const canBookKeep = currentOrgRoles.includes('book keeper')
+
+  const siderItems = useMemo(
+    () =>
+      [
+        canManageStaffAndAccounts && { key: 'staff', label: 'Staff' },
+        canManageStaffAndAccounts && { key: 'accounts', label: 'Accounts' },
+        canBookKeep && { key: 'form', label: 'Form' },
+        canBookKeep && { key: 'bulkUpload', label: 'Bulk upload' },
+        canBookKeep && { key: 'journals', label: 'Journals' },
+        canBookKeep && { key: 'reports', label: 'Reports' },
+      ].filter(Boolean),
+    [canManageStaffAndAccounts, canBookKeep]
+  )
+
+  useEffect(() => {
+    if (!siderItems.some((item) => item.key === activeSection)) {
+      setActiveSection(siderItems[0]?.key)
+    }
+  }, [activeSection, siderItems])
+
   const [postJournalEntry] = usePostJournalEntryMutation()
   const [bulkUpload, { isLoading: isBulkUploading }] = useBulkUploadMutation()
-  const { data: journals } = useJournalsQuery(
-    {
-      OrgId: id,
-      page: currentPage,
-      perPage: pageSize,
-      startDate: rangeStart?.format('YYYY-MM-DD'),
-      endDate: rangeEnd?.format('YYYY-MM-DD'),
-      search: searchText.trim() || undefined,
-    },
-    { refetchOnMountOrArgChange: true }
-  )
+  
 
   const [downloadBulkUploadTemplate] = useLazyBulkUploadTemplateQuery()
 
@@ -175,47 +154,10 @@ function BusinessAndAccountsById() {
   const selectedCreditor = accounts?.data?.find(
     (obj) => obj.id == creditAccount
   )
-  const lastDebtorRef = useRef()
-  const lastCreditorRef = useRef()
 
-  // const getAccountTypeName = (accountId) => {
-  //   const account = accounts?.data?.find((obj) => obj.id == accountId)
-  //   return String(account?.AccTypeMaster?.name ?? '').toLowerCase()
-  // }
-
-  // const isRestrictedPair = (firstId, secondId) => {
-  //   const firstType = getAccountTypeName(firstId)
-  //   const secondType = getAccountTypeName(secondId)
-  //   if (!firstType || !secondType) return false
-  //   return (
-  //     (firstType === 'real' && secondType === 'real') ||
-  //     (firstType === 'nominal' && secondType === 'nominal')
-  //   )
-  // }
 
   const navigate = useNavigate()
 
-  // const handleDebtorChange = (value) => {
-  //   if (isRestrictedPair(value, form.getFieldValue('CreditorId'))) {
-  //     Modal.warning({
-  //       title: "Debtor and Creditor can't be real accounts / nominal accounts",
-  //     })
-  //     form.setFieldValue('DebtorId', lastDebtorRef.current)
-  //     return
-  //   }
-  //   lastDebtorRef.current = value
-  // }
-
-  // const handleCreditorChange = (value) => {
-  //   if (isRestrictedPair(form.getFieldValue('DebtorId'), value)) {
-  //     Modal.warning({
-  //       title: "Debtor and Creditor can't be real accounts / nominal accounts",
-  //     })
-  //     form.setFieldValue('CreditorId', lastCreditorRef.current)
-  //     return
-  //   }
-  //   lastCreditorRef.current = value
-  // }
 
   const accountSelectOptions = (disabledId) =>
     accounts?.data?.map((obj) => ({
@@ -224,32 +166,44 @@ function BusinessAndAccountsById() {
       disabled: disabledId != null && obj.id === disabledId,
     })) ?? []
 
-  const journalPagination = extractJournalPagination(journals)
-  const journalRecords = extractJournalRecords(journals)
+  //   const { data: journals } = useJournalsQuery(
+  //     {
+  //       OrgId: id,
+  //       page: currentPage,
+  //       perPage: pageSize,
+  //       startDate: rangeStart?.format('YYYY-MM-DD'),
+  //       endDate: rangeEnd?.format('YYYY-MM-DD'),
+  //       search: searchText.trim() || undefined,
+  //     },
+  //     { refetchOnMountOrArgChange: true }
+  //   )
+  
+  // const journalPagination = extractJournalPagination(journals)
+  // const journalRecords = extractJournalRecords(journals)
 
-  console.log('journalRecords = ', journalRecords)
+  // console.log('journalRecords = ', journalRecords)
 
-  const journalRows = useMemo(
-    () =>
-      journalRecords.map((row, index) => {
-        const dateValue = row.date ? dayjs(row.date) : null
-        return {
-          key: row.id ?? index,
-          dateValue,
-          date: dateValue ? dateValue.format(DATE_FORMAT) : '',
-          debtor: `${row.Debtor.name}`,
+  // const journalRows = useMemo(
+  //   () =>
+  //     journalRecords.map((row, index) => {
+  //       const dateValue = row.date ? dayjs(row.date) : null
+  //       return {
+  //         key: row.id ?? index,
+  //         dateValue,
+  //         date: dateValue ? dateValue.format(DATE_FORMAT) : '',
+  //         debtor: `${row.Debtor.name}`,
 
-          creditor: `${row.Creditor.name}`,
-          particulars: row.particulars ?? '',
-          amount: row.amount ?? '',
-        }
-      }),
-    [journalRecords]
-  )
+  //         creditor: `${row.Creditor.name}`,
+  //         particulars: row.particulars ?? '',
+  //         amount: row.amount ?? '',
+  //       }
+  //     }),
+  //   [journalRecords]
+  // )
 
-  const journalTotal = Number(journalPagination?.totalRecords) || 0
-  const journalPage = Number(journalPagination?.currentPage) || currentPage
-  const journalPageSize = Number(journalPagination?.totalPerPage) || pageSize
+  // const journalTotal = Number(journalPagination?.totalRecords) || 0
+  // const journalPage = Number(journalPagination?.currentPage) || currentPage
+  // const journalPageSize = Number(journalPagination?.totalPerPage) || pageSize
 
   const handleTemplateDownload = async () => {
     try {
@@ -316,20 +270,6 @@ function BusinessAndAccountsById() {
     }
   }
 
-  // const handleClose = () => {
-  //   setIsEmailTaken(false)
-  //   setIsNameTaken(false)
-  //   setOpen(false)
-  // }
-
-  // const doesUserExist = (response) =>
-  //   response?.data === true ||
-  //   response?.exists === true ||
-  //   response?.data?.exists === true
-
-  // const onChange = (value) => {
-  //   console.log(`selected ${value}`)
-  // }
 
   const onSearch = async (value, type) => {
     console.log('search:', value, type)
@@ -448,15 +388,23 @@ function BusinessAndAccountsById() {
         </span>
       </Typography.Title>
 
-      {['admin', 'book keeper'].some((role) =>
-        currentOrgRoles.includes(role)
-      ) && <Staff />}
-      {['admin', 'book keeper'].some((role) =>
-        currentOrgRoles.includes(role)
-      ) && <Accounts />}
-      {['book keeper'].some((role) => currentOrgRoles.includes(role)) && (
-        <>
-          <div className="accounts-by-id__top">
+      <Layout className="accounts-by-id__layout">
+        <Sider
+          width={200}
+          theme="light"
+          className="accounts-by-id__sider"
+        >
+          <Menu
+            mode="inline"
+            selectedKeys={activeSection ? [activeSection] : []}
+            items={siderItems}
+            onClick={({ key }) => setActiveSection(key)}
+          />
+        </Sider>
+        <Content className="accounts-by-id__content">
+          {activeSection === 'staff' && <Staff />}
+          {activeSection === 'accounts' && <Accounts />}
+          {activeSection === 'form' && (
             <section className="accounts-by-id__panel accounts-by-id__journal">
               <Form
                 form={form}
@@ -499,7 +447,6 @@ function BusinessAndAccountsById() {
                   </Row>
                   <Row gutter={24}>
                     <Col xs={24} xl={12} span={24} md={24} sm={24}>
-                      {/* <div className="accounts-by-id__account-row"> */}
                       <FormItem
                         label="Debtor:"
                         name="DebtorId"
@@ -529,16 +476,12 @@ function BusinessAndAccountsById() {
                         <Select
                           options={accountSelectOptions(creditAccount)}
                           placeholder="Select Debtor"
-                          // onChange={handleDebtorChange}
                           showSearch={{
                             onSearch: (value) => onSearch(value, 'debtor'),
                             filterOption: false,
                           }}
-                          // optionFilterProp="label"
-                          // onSearch={(value) => onSearch(value, 'debtor')}
                         />
                       </FormItem>
-                      {/* </div> */}
                     </Col>
                     <Col xs={24} xl={12} span={24} md={24} sm={24}>
                       <FormItem
@@ -570,13 +513,10 @@ function BusinessAndAccountsById() {
                         <Select
                           options={accountSelectOptions(debitAccount)}
                           placeholder="Select Creditor"
-                          // onChange={handleCreditorChange}
                           showSearch={{
                             onSearch: (value) => onSearch(value, 'creditor'),
                             filterOption: false,
                           }}
-                          // optionFilterProp="label"
-                          // onSearch={(value) => onSearch(value, 'creditor')}
                         />
                       </FormItem>
                     </Col>
@@ -628,188 +568,114 @@ function BusinessAndAccountsById() {
                 </AntCard>
               </Form>
             </section>
-
-            <section>
-              <section className="accounts-by-id__panel accounts-by-id__reports">
-                <div className="accounts-by-id__reports-header">
-                  <Typography.Title
-                    level={5}
-                    className="accounts-by-id__panel-title"
-                  >
-                    Financial Reports:
-                  </Typography.Title>
-                  <Select
-                    value={reportYear?.id}
-                    options={yearsAndMonths?.data?.map((item) => ({
-                      value: item.id,
-                      label: item.year,
-                    }))}
-                    onChange={(yearId) => {
-                      const selected = yearsAndMonths?.data?.find(
-                        (item) => item.id === yearId
-                      )
-                      setReportYear(selected ?? null)
-                      setSelectedMonth(null)
-                    }}
-                    style={{ width: 88 }}
-                  />
-                </div>
-
-                <div className="accounts-by-id__month-grid">
-                  {months?.length > 0 ? (
-                    months.map((month) => (
-                      <Button
-                        key={month.id}
-                        type={
-                          selectedMonth === month.monthName
-                            ? 'primary'
-                            : 'default'
-                        }
-                        className="accounts-by-id__month-btn"
-                        onClick={() => {
-                          setSelectedMonth(month.monthName)
-                          navigate(
-                            `/reports?OrgId=${id}&YearsM_Id=${reportYear.id}&MonthsM_Id=${month.id}`
-                          )
-                        }}
-                      >
-                        {month.monthName}
-                      </Button>
-                    ))
-                  ) : (
-                    <Typography.Text>No months found</Typography.Text>
-                  )}
-                </div>
-                <br />
-                <br />
-              </section>
-              <br />
-              <section className="accounts-by-id__panel accounts-by-id__reports">
-                <div className="flex">
-                  <Button
-                    type="default"
-                    className="flex-button"
-                    icon={<DownloadOutlined />}
-                    iconPlacement="end"
-                    onClick={handleTemplateDownload}
-                  >
-                    Bulk upload template
-                  </Button>
-                  <div className="accounts-by-id__bulk-upload-row">
-                    <Upload
-                      {...uploadBulkUploadTemplateProps}
-                      className="accounts-by-id__upload"
-                    >
-                      <Button
-                        type="default"
-                        className="flex-button"
-                        icon={<UploadOutlined />}
-                        iconPlacement="end"
-                        disabled={isBulkUploading}
-                      >
-                        Bulk upload
-                      </Button>
-                    </Upload>
-                    <Button
-                      type="primary"
-                      className="flex-button accounts-by-id__bulk-submit"
-                      onClick={handleBulkUploadSubmit}
-                      loading={isBulkUploading}
-                      disabled={bulkFileList.length === 0 || isBulkUploading}
-                    >
-                      Submit
-                    </Button>
-                  </div>
-                </div>
-              </section>
-            </section>
-          </div>
-
-          <section className="accounts-by-id__panel accounts-by-id__table-panel">
-            <div className="accounts-by-id__table-controls">
-              <Flex gap={8} align="center" wrap="wrap">
-                <DatePicker
-                  value={rangeStart}
-                  format={DATE_FORMAT}
-                  onChange={(value) => {
-                    if (!value) return
-                    setRangeStart(value)
-                    setCurrentPage(1)
-                  }}
-                  allowClear={false}
-                />
-                <span>-</span>
-                <DatePicker
-                  value={rangeEnd}
-                  format={DATE_FORMAT}
-                  onChange={(value) => {
-                    if (!value) return
-                    setRangeEnd(value)
-                    setCurrentPage(1)
-                  }}
-                  allowClear={false}
-                />
-              </Flex>
-
-              <Input
-                className="accounts-by-id__search"
-                placeholder="Search"
-                prefix={<SearchOutlined />}
-                value={searchText}
-                onChange={(event) => {
-                  setSearchText(event.target.value)
-                  setCurrentPage(1)
-                }}
-                allowClear
-              />
-            </div>
-
-            <Table
-              columns={TABLE_COLUMNS}
-              dataSource={journalRows}
-              rowKey="key"
-              pagination={false}
-              size="middle"
-              bordered
-            />
-
-            <div className="accounts-by-id__table-footer">
-              <div className="accounts-by-id__pagination">
-                <Pagination
-                  current={journalPage}
-                  pageSize={journalPageSize}
-                  total={journalTotal}
-                  showSizeChanger={false}
-                  showQuickJumper={false}
-                  onChange={(page) => setCurrentPage(page)}
-                />
-              </div>
-
-              <div className="accounts-by-id__page-size">
-                <Select
-                  value={pageSize}
-                  options={PAGE_SIZE_OPTIONS}
-                  onChange={(value) => {
-                    setPageSize(value)
-                    setCurrentPage(1)
-                  }}
-                  style={{ width: 72 }}
-                />
-              </div>
-            </div>
-          </section>
-
-          {multiUserFormOpen && (
-            <MultiUserForm
-              multiUserFormOpen={multiUserFormOpen}
-              setMultiUserFormOpen={(open) => {
-                setMultiUserFormOpen(open)
-                if (!open) setMissingAccountNames([])
-              }}
-              missingAccountNames={missingAccountNames}
-            />
           )}
-        </>
+          {activeSection === 'bulkUpload' && (
+            <section className="accounts-by-id__panel accounts-by-id__reports">
+              <div className="flex">
+                <Button
+                  type="default"
+                  className="flex-button"
+                  icon={<DownloadOutlined />}
+                  iconPlacement="end"
+                  onClick={handleTemplateDownload}
+                >
+                  Bulk upload template
+                </Button>
+                <div className="accounts-by-id__bulk-upload-row">
+                  <Upload
+                    {...uploadBulkUploadTemplateProps}
+                    className="accounts-by-id__upload"
+                  >
+                    <Button
+                      type="default"
+                      className="flex-button"
+                      icon={<UploadOutlined />}
+                      iconPlacement="end"
+                      disabled={isBulkUploading}
+                    >
+                      Bulk upload
+                    </Button>
+                  </Upload>
+                  <Button
+                    type="primary"
+                    className="flex-button accounts-by-id__bulk-submit"
+                    onClick={handleBulkUploadSubmit}
+                    loading={isBulkUploading}
+                    disabled={bulkFileList.length === 0 || isBulkUploading}
+                  >
+                    Submit
+                  </Button>
+                </div>
+              </div>
+            </section>
+          )}
+          
+          {activeSection === 'journals' && <JournalEntries />}
+          {activeSection === 'reports' && (
+            <section className="accounts-by-id__panel accounts-by-id__reports">
+              <div className="accounts-by-id__reports-header">
+                <Typography.Title
+                  level={5}
+                  className="accounts-by-id__panel-title"
+                >
+                  Financial Reports:
+                </Typography.Title>
+                <Select
+                  value={reportYear?.id}
+                  options={yearsAndMonths?.data?.map((item) => ({
+                    value: item.id,
+                    label: item.year,
+                  }))}
+                  onChange={(yearId) => {
+                    const selected = yearsAndMonths?.data?.find(
+                      (item) => item.id === yearId
+                    )
+                    setReportYear(selected ?? null)
+                    setSelectedMonth(null)
+                  }}
+                  style={{ width: 88 }}
+                />
+              </div>
+
+              <div className="accounts-by-id__month-grid">
+                {months?.length > 0 ? (
+                  months.map((month) => (
+                    <Button
+                      key={month.id}
+                      type={
+                        selectedMonth === month.monthName
+                          ? 'primary'
+                          : 'default'
+                      }
+                      className="accounts-by-id__month-btn"
+                      onClick={() => {
+                        setSelectedMonth(month.monthName)
+                        navigate(
+                          `/reports?OrgId=${id}&YearsM_Id=${reportYear.id}&MonthsM_Id=${month.id}`
+                        )
+                      }}
+                    >
+                      {month.monthName}
+                    </Button>
+                  ))
+                ) : (
+                  <Typography.Text>No months found</Typography.Text>
+                )}
+              </div>
+            </section>
+          )}
+        </Content>
+      </Layout>
+
+      {multiUserFormOpen && (
+        <MultiUserForm
+          multiUserFormOpen={multiUserFormOpen}
+          setMultiUserFormOpen={(open) => {
+            setMultiUserFormOpen(open)
+            if (!open) setMissingAccountNames([])
+          }}
+          missingAccountNames={missingAccountNames}
+        />
       )}
     </div>
   )

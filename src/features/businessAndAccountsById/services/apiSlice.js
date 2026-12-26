@@ -10,14 +10,14 @@ const getAccounts = api.injectEndpoints({
       }),
       invalidatesTags: ['Accounts', 'Users'],
     }),
-    postJournalEntry: build.mutation({
-      query: (data) => ({
-        url: '/api/v1/post-journal-entry',
-        method: 'POST',
-        body: data,
-      }),
-      invalidatesTags: ['Journals', 'YearsAndMonths'],
-    }),
+    // postJournalEntry: build.mutation({
+    //   query: (data) => ({
+    //     url: '/api/v1/post-journal-entry',
+    //     method: 'POST',
+    //     body: data,
+    //   }),
+    //   invalidatesTags: ['Journals', 'YearsAndMonths'],
+    // }),
     bulkUpload: build.mutation({
       query: ({ file, OrgId }) => {
         const formData = new FormData()
@@ -49,6 +49,6 @@ export const {
 } = api
 export const {
   useCreateAccountMutation,
-  usePostJournalEntryMutation,
+  // usePostJournalEntryMutation,
   useBulkUploadMutation,
 } = getAccounts

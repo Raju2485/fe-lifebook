@@ -1,47 +1,35 @@
-import { useMemo, useRef, useState, useEffect } from 'react'
+import { useMemo,  useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router'
 import {
   Button,
   Select,
   Typography,
-  Form,
   Upload,
   Layout,
   Menu,
-  Radio,
-  DatePicker,
-  InputNumber,
-  Row,
-  Col,
-  Card as AntCard,
 } from 'antd'
 
-const { Item: FormItem } = Form
+
 const { Sider, Content } = Layout
 import {
   DownloadOutlined,
   UploadOutlined,
 } from '@ant-design/icons'
-import dayjs from 'dayjs'
 import './BusinessAndAccountsById.scss'
-import TextArea from 'antd/es/input/TextArea'
 import { MultiUserForm } from './MultiUserForm.jsx'
 import { Accounts } from '../../accounts/components/Accounts.jsx'
 import { Staff } from '../../staff/components/Staff.jsx'
-
-import { JournalEntries } from '../../journals/components/Journals.jsx'
+import { JournalEntries } from '../../journals/index.js'
+import { JournalForm } from '../../journalForm/index.js'
 import { useShowMessage } from '../../../hooks/useShowMessage.js'
 import {
-  useAccountsQuery,
-  // useJournalsQuery,
-  usePostJournalEntryMutation,
   useLazyBulkUploadTemplateQuery,
   useBulkUploadMutation,
   useGetYearsAndMonthsQuery,
 } from '../services/apiSlice.js'
 import { useOrgsQuery } from '../../businessAndAccounts/services/apiSlice.js'
 
-const DATE_FORMAT = 'D-MMM-YYYY'
+
 
 
 function isAccountsNotFoundResponse(payload) {
@@ -55,21 +43,14 @@ function BusinessAndAccountsById() {
   const [selectedMonth, setSelectedMonth] = useState(null)
 
 
-  const [isModalSubmitDisabled, setIsModalSubmitDisabled] = useState(false)
 
   const [multiUserFormOpen, setMultiUserFormOpen] = useState(false)
   const [missingAccountNames, setMissingAccountNames] = useState([])
   const [bulkFileList, setBulkFileList] = useState([])
   const [activeSection, setActiveSection] = useState()
   const { showMessage } = useShowMessage()
-  const [form] = Form.useForm()
   const { id, orgName } = useParams()
-  const [accountSearch, setAccountSearch] = useState()
 
-  const { data: accounts } = useAccountsQuery(
-    // This option forces a refetch on component mount
-    { refetchOnMountOrArgChange: true, OrgId: id, search: accountSearch }
-  )
   const { data: orgs } = useOrgsQuery({
     refetchOnMountOrArgChange: true,
     id: id,
@@ -97,9 +78,9 @@ function BusinessAndAccountsById() {
       [
         canManageStaffAndAccounts && { key: 'staff', label: 'Staff' },
         canManageStaffAndAccounts && { key: 'accounts', label: 'Accounts' },
-        canBookKeep && { key: 'form', label: 'Form' },
-        canBookKeep && { key: 'bulkUpload', label: 'Bulk upload' },
+        canBookKeep && { key: 'form', label: 'Journal Form' },
         canBookKeep && { key: 'journals', label: 'Journals' },
+        canBookKeep && { key: 'bulkUpload', label: 'Bulk upload' },
         canBookKeep && { key: 'reports', label: 'Reports' },
       ].filter(Boolean),
     [canManageStaffAndAccounts, canBookKeep]
@@ -111,7 +92,7 @@ function BusinessAndAccountsById() {
     }
   }, [activeSection, siderItems])
 
-  const [postJournalEntry] = usePostJournalEntryMutation()
+
   const [bulkUpload, { isLoading: isBulkUploading }] = useBulkUploadMutation()
   
 
@@ -138,24 +119,9 @@ function BusinessAndAccountsById() {
     )
   }, [reportYear, yearsAndMonths])
 
-  const debitAccount = Form.useWatch('DebtorId', form)
-  const creditAccount = Form.useWatch('CreditorId', form)
-
-  const selectedDebtor = accounts?.data?.find((obj) => obj.id == debitAccount)
-  const selectedCreditor = accounts?.data?.find(
-    (obj) => obj.id == creditAccount
-  )
 
 
   const navigate = useNavigate()
-
-
-  const accountSelectOptions = (disabledId) =>
-    accounts?.data?.map((obj) => ({
-      value: obj.id,
-      label: obj?.name ?? '',
-      disabled: disabledId != null && obj.id === disabledId,
-    })) ?? []
 
   const handleTemplateDownload = async () => {
     try {
@@ -187,50 +153,6 @@ function BusinessAndAccountsById() {
         type: 'error',
         content: error?.data?.msg ?? 'Failed to download template',
       })
-    }
-  }
-
-  const handlePostJournalEntry = async (values) => {
-    try {
-      setIsModalSubmitDisabled(true)
-      const response = await postJournalEntry({
-        ...values,
-        date: values.date
-          ? dayjs(values.date).format('YYYY-MM-DD HH:mm:ss')
-          : undefined,
-        orgId: id,
-      })
-
-      if (response?.data?.success === true) {
-        form.resetFields()
-        // lastDebtorRef.current = undefined
-        // lastCreditorRef.current = undefined
-        showMessage({
-          type: 'success',
-          content: response?.data?.msg ?? 'Journal entry posted successfully!',
-        })
-      } else {
-        showMessage({
-          type: 'error',
-          content: response?.error?.data?.msg ?? 'Failed to post journal entry',
-        })
-      }
-    } catch (info) {
-      console.log('Error posting journal entry:', info)
-    } finally {
-      setIsModalSubmitDisabled(false)
-    }
-  }
-
-
-  const onSearch = async (value, type) => {
-    console.log('search:', value, type)
-    try {
-      if (type === 'debtor' || type === 'creditor') {
-        setAccountSearch(value)
-      }
-    } catch (error) {
-      console.log('Error searching:', error)
     }
   }
 
@@ -341,11 +263,7 @@ function BusinessAndAccountsById() {
       </Typography.Title>
 
       <Layout className="accounts-by-id__layout">
-        <Sider
-          width={200}
-          theme="light"
-          className="accounts-by-id__sider"
-        >
+        <Sider width={200} theme="light" className="accounts-by-id__sider">
           <Menu
             mode="inline"
             selectedKeys={activeSection ? [activeSection] : []}
@@ -356,171 +274,8 @@ function BusinessAndAccountsById() {
         <Content className="accounts-by-id__content">
           {activeSection === 'staff' && <Staff />}
           {activeSection === 'accounts' && <Accounts />}
-          {activeSection === 'form' && (
-            <section className="accounts-by-id__panel accounts-by-id__journal">
-              <Form
-                form={form}
-                layout="vertical"
-                onFinish={handlePostJournalEntry}
-                initialValues={{ date: dayjs() }}
-              >
-                <AntCard
-                  title="Journal Entry"
-                  className="accounts-by-id__panel-title"
-                >
-                  <Row gutter={24}>
-                    <Col xs={24} xl={12} span={24} md={24} sm={24}>
-                      <FormItem
-                        name="date"
-                        label="Date:"
-                        rules={[{ required: true, message: 'Select Date' }]}
-                      >
-                        <DatePicker
-                          placeholder="Select Date"
-                          format={DATE_FORMAT}
-                          allowClear={false}
-                          style={{ width: '100%', marginBottom: 0 }}
-                        />
-                      </FormItem>
-                    </Col>
-                    <Col xs={24} xl={12} span={24} md={24} sm={24}>
-                      <FormItem
-                        label="Amount:"
-                        name="amount"
-                        rules={[{ required: true, message: 'Enter Amount' }]}
-                      >
-                        <InputNumber
-                          min={0.1}
-                          style={{ width: '100%', marginBottom: 0 }}
-                          placeholder="Amount"
-                        />
-                      </FormItem>
-                    </Col>
-                  </Row>
-                  <Row gutter={24}>
-                    <Col xs={24} xl={12} span={24} md={24} sm={24}>
-                      <FormItem
-                        label="Debtor:"
-                        name="DebtorId"
-                        rules={[{ required: true, message: 'Select Debtor' }]}
-                        style={{ flex: 1, marginBottom: 0 }}
-                        extra={
-                          <>
-                            <div className="accounts-by-id__account-meta">
-                              <div>
-                                A/c Category:{' '}
-                                {debitAccount
-                                  ? (selectedDebtor?.AccCategsM?.name ?? '-')
-                                  : '-'}
-                              </div>
-                              <div>
-                                Debit Credit Rule:{' '}
-                                {debitAccount
-                                  ? (selectedDebtor?.AccCategsM
-                                      ?.debitCreditRule ?? '-')
-                                  : '-'}
-                              </div>
-                            </div>
-                            <br />
-                          </>
-                        }
-                      >
-                        <Select
-                          options={accountSelectOptions(creditAccount)}
-                          placeholder="Select Debtor"
-                          showSearch={{
-                            onSearch: (value) => onSearch(value, 'debtor'),
-                            filterOption: false,
-                          }}
-                        />
-                      </FormItem>
-                    </Col>
-                    <Col xs={24} xl={12} span={24} md={24} sm={24}>
-                      <FormItem
-                        label="Creditor:"
-                        name="CreditorId"
-                        rules={[{ required: true, message: 'Select Creditor' }]}
-                        style={{ flex: 1, marginBottom: 0 }}
-                        extra={
-                          <>
-                            <div className="accounts-by-id__account-meta">
-                              <div>
-                                A/c Category:{' '}
-                                {creditAccount
-                                  ? (selectedCreditor?.AccCategsM?.name ?? '-')
-                                  : '-'}
-                              </div>
-                              <div>
-                                Debit Credit Rule:{' '}
-                                {creditAccount
-                                  ? (selectedCreditor?.AccCategsM
-                                      ?.debitCreditRule ?? '-')
-                                  : '-'}
-                              </div>
-                            </div>
-                            <br />
-                          </>
-                        }
-                      >
-                        <Select
-                          options={accountSelectOptions(debitAccount)}
-                          placeholder="Select Creditor"
-                          showSearch={{
-                            onSearch: (value) => onSearch(value, 'creditor'),
-                            filterOption: false,
-                          }}
-                        />
-                      </FormItem>
-                    </Col>
-                    <Col xs={24} xl={12} span={24} md={24} sm={24}>
-                      <FormItem
-                        label="Is Adjustment?"
-                        name="isAdjustment"
-                        rules={[
-                          {
-                            required: true,
-                            message: 'Select Yes / No',
-                          },
-                        ]}
-                      >
-                        <Radio.Group>
-                          <Radio value={true}>Yes</Radio>
-                          <Radio value={false}>No</Radio>
-                        </Radio.Group>
-                      </FormItem>
-                    </Col>
-                  </Row>
-                  <Row gutter={24}>
-                    <Col xs={24} xl={24} span={24} md={24} sm={24}>
-                      <FormItem
-                        label="Particulars:"
-                        name="particulars"
-                        rules={[
-                          { required: true, message: 'Enter Particulars' },
-                        ]}
-                      >
-                        <TextArea placeholder="Particulars" />
-                      </FormItem>
-                    </Col>
-                  </Row>
-                  <Row gutter={24}>
-                    <Col xs={24} xl={24} span={24} md={24} sm={24}>
-                      <Form.Item className="text-center">
-                        <Button
-                          type="primary"
-                          size="medium"
-                          htmlType="submit"
-                          disabled={isModalSubmitDisabled}
-                        >
-                          Post Journal Entry
-                        </Button>
-                      </Form.Item>
-                    </Col>
-                  </Row>
-                </AntCard>
-              </Form>
-            </section>
-          )}
+          {activeSection === 'form' && <JournalForm />}
+          {activeSection === 'journals' && <JournalEntries />}
           {activeSection === 'bulkUpload' && (
             <section className="accounts-by-id__panel accounts-by-id__reports">
               <div className="flex">
@@ -561,8 +316,7 @@ function BusinessAndAccountsById() {
               </div>
             </section>
           )}
-          
-          {activeSection === 'journals' && <JournalEntries />}
+
           {activeSection === 'reports' && (
             <section className="accounts-by-id__panel accounts-by-id__reports">
               <div className="accounts-by-id__reports-header">

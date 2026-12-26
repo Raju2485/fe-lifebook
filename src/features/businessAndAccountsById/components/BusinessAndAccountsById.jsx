@@ -49,20 +49,6 @@ function isAccountsNotFoundResponse(payload) {
   return msg === 'Account(s) not found'
 }
 
-// const TABLE_COLUMNS = [
-//   { title: 'Date', dataIndex: 'date', key: 'date' },
-//   { title: 'Debtor', dataIndex: 'debtor', key: 'debtor' },
-//   { title: 'Creditor', dataIndex: 'creditor', key: 'creditor' },
-//   { title: 'Particulars', dataIndex: 'particulars', key: 'particulars' },
-//   { title: 'Amount', dataIndex: 'amount', key: 'amount', align: 'right' },
-//   {
-//     title: 'Is Adjustment?',
-//     dataIndex: 'isAdjustment',
-//     key: 'isAdjustment',
-//     render: (text) => (text ? 'Yes' : ''),
-//   },
-// ]
-
 function BusinessAndAccountsById() {
   const [reportYear, setReportYear] = useState({})
   const [months, setMonths] = useState([])
@@ -81,7 +67,6 @@ function BusinessAndAccountsById() {
   const [accountSearch, setAccountSearch] = useState()
 
   const { data: accounts } = useAccountsQuery(
-    // { count: 5 },
     // This option forces a refetch on component mount
     { refetchOnMountOrArgChange: true, OrgId: id, search: accountSearch }
   )
@@ -171,45 +156,6 @@ function BusinessAndAccountsById() {
       label: obj?.name ?? '',
       disabled: disabledId != null && obj.id === disabledId,
     })) ?? []
-
-  //   const { data: journals } = useJournalsQuery(
-  //     {
-  //       OrgId: id,
-  //       page: currentPage,
-  //       perPage: pageSize,
-  //       startDate: rangeStart?.format('YYYY-MM-DD'),
-  //       endDate: rangeEnd?.format('YYYY-MM-DD'),
-  //       search: searchText.trim() || undefined,
-  //     },
-  //     { refetchOnMountOrArgChange: true }
-  //   )
-  
-  // const journalPagination = extractJournalPagination(journals)
-  // const journalRecords = extractJournalRecords(journals)
-
-  // console.log('journalRecords = ', journalRecords)
-
-  // const journalRows = useMemo(
-  //   () =>
-  //     journalRecords.map((row, index) => {
-  //       const dateValue = row.date ? dayjs(row.date) : null
-  //       return {
-  //         key: row.id ?? index,
-  //         dateValue,
-  //         date: dateValue ? dateValue.format(DATE_FORMAT) : '',
-  //         debtor: `${row.Debtor.name}`,
-
-  //         creditor: `${row.Creditor.name}`,
-  //         particulars: row.particulars ?? '',
-  //         amount: row.amount ?? '',
-  //       }
-  //     }),
-  //   [journalRecords]
-  // )
-
-  // const journalTotal = Number(journalPagination?.totalRecords) || 0
-  // const journalPage = Number(journalPagination?.currentPage) || currentPage
-  // const journalPageSize = Number(journalPagination?.totalPerPage) || pageSize
 
   const handleTemplateDownload = async () => {
     try {

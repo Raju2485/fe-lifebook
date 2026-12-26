@@ -17,12 +17,14 @@ import dayjs from 'dayjs'
 import {
   useJournalsQuery,
 } from '../services/apiSlice.js'
+import { useDebounce } from '../../../hooks/useDebounce.js'
 
 
 export function JournalEntries() {
       const [rangeStart, setRangeStart] = useState(dayjs().startOf('year'))
       const [rangeEnd, setRangeEnd] = useState(dayjs())
       const [searchText, setSearchText] = useState('')
+    //   const [debouncedSearch, setDebouncedSearch] = useState('')
       const [currentPage, setCurrentPage] = useState(1)
     const [pageSize, setPageSize] = useState(10)
     
@@ -30,6 +32,7 @@ export function JournalEntries() {
     
     const DATE_FORMAT = 'D-MMM-YYYY'
 
+    const debouncedSearch = useDebounce(searchText, 400)
     
     const { data: journals } = useJournalsQuery(
       {
@@ -38,7 +41,7 @@ export function JournalEntries() {
         perPage: pageSize,
         startDate: rangeStart?.format('YYYY-MM-DD'),
         endDate: rangeEnd?.format('YYYY-MM-DD'),
-        search: searchText.trim() || undefined,
+        search: debouncedSearch || undefined,
       },
       { refetchOnMountOrArgChange: true }
     )
